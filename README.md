@@ -12,82 +12,55 @@ This codebase was created to demonstrate a fully fledged fullstack application b
 
 ## Getting Started
 
-These instructions will help you install and run the project on your local machine for development and testing.
+These instructions set up the project on your local machine for development and testing. The full walkthrough, with expected output and troubleshooting, is in [docs/local-setup.md](docs/local-setup.md).
 
 ### Prerequisites
 
-Before you run the project, make sure that you have the following tools and software installed on your computer:
+Before you run the project, make sure that you have the following tools installed on your computer:
 
-- Text editor/IDE (e.g., VS Code, Sublime Text, Atom)
+- Text editor/IDE (e.g., VS Code)
 - [Git](https://git-scm.com/downloads)
-- [Node.js](https://nodejs.org/en/download/) `v18.11.0+`
-- [NPM](https://www.npmjs.com/) (usually included with Node.js)
-- SQL database
+- [nvm](https://github.com/nvm-sh/nvm#installing-and-updating), to install the Node.js version pinned in [`.nvmrc`](.nvmrc) (`24.22.3`, which ships npm `11.19.1`)
+- [Docker Desktop](https://docs.docker.com/desktop/) or another Docker engine with Compose, to run PostgreSQL `17.12` from [`compose.yaml`](compose.yaml)
 
 ### Installation
 
-To install the project on your computer, follow these steps:
-
-1. Clone the repository to your local machine.
+1. Clone the repository to your local machine and navigate to the project directory.
 
    ```bash
-   git clone https://github.com/TonyMckes/conduit-realworld-example-app.git
-   ```
-
-2. Navigate to the project directory.
-
-   ```bash
+   git clone https://github.com/Doroshchuk/conduit-realworld-example-app.git
    cd conduit-realworld-example-app
    ```
 
-3. Install project dependencies by running the command:
+2. Install and select the pinned Node.js version.
 
    ```bash
-   npm install
+   nvm install
    ```
+
+3. Install project dependencies exactly as recorded in `package-lock.json`.
+
+   ```bash
+   npm ci
+   ```
+
+   > :information_source: Use `npm ci`, not `npm install`. It never rewrites the lockfile, so every machine gets the same packages.
 
 ### Configuration
 
-1. Create a `.env` file in the root directory of the project
-2. Add the required environment variables as specified in the [`.env.example`](backend/.env.example) file
-3. (Optional) update the Sequelize configuration parameters in the [`config.js`](backend/config/config.js) file
-4. If you are **not** using PostgreSQL, you may also have to install the driver for your database:
-
-   <details>
-   <summary>Use one of the following commands to install:</summary><br/>
-
-   > Note: `-w backend` option is used to install it in the backend [`package.json`](backend/package.json).
+1. Create the two environment files from their templates. Both are ignored by Git.
 
    ```bash
-   npm install -w backend pg pg-hstore  # Postgres (already installed)
-   npm install -w backend mysql2
-   npm install -w backend mariadb
-   npm install -w backend sqlite3
-   npm install -w backend tedious       # Microsoft SQL Server
-   npm install -w backend oracledb      # Oracle Database
+   cp .env.example .env
+   cp backend/.env.example backend/.env
    ```
 
-   > :information_source: Visit [Sequelize - Installing](https://sequelize.org/docs/v6/getting-started/#installing) for more infomation.
+2. Set `POSTGRES_PASSWORD` in `.env`, and the same value as `DEV_DB_PASSWORD` in `backend/.env`. Set `JWT_KEY` in `backend/.env`. See [Create the environment files](docs/local-setup.md#2-create-the-environment-files) for how to generate the values.
 
-   ***
-
-   </details>
-
-5. Create database specified by configuration by executing
-
-   > :warning: Please, make sure you have already created a superuser for your database.
+3. Start the database. The container creates the user and the database on its first start.
 
    ```bash
-   npm run sqlz -- db:create
-   ```
-
-   > :information_source: The command `npm run sqlz` is an alias for `npx -w backend sequelize-cli`.  
-   > Execute `npm run sqlz -- --help` to see more of `sequelize-cli` commands availables.
-
-6. Optionally you can run the following command to populate your database with some dummy data:
-
-   ```bash
-   npm run sqlz -- db:seed:all
+   docker compose up --detach --wait
    ```
 
 ### Usage
@@ -102,17 +75,29 @@ To run the project, follow these steps:
    npm run dev
    ```
 
+   The backend creates its database tables each time it starts.
+
 2. Open a web browser and navigate to:
    - Home page should be available at [`http://localhost:3000/`](http://localhost:3000).
-   - API endpoints should be available at [`http://localhost:3001/api`](http://localhost:3001/api).
+   - API endpoints should be available below `http://localhost:3001/api/`, for example [`http://localhost:3001/api/tags`](http://localhost:3001/api/tags). The bare `/api` address returns 404.
+
+#### Database
+
+| Action | Command |
+| --- | --- |
+| Start | `docker compose up --detach --wait` |
+| Stop, keeping the data | `docker compose down` |
+| Reset, **deleting all data** | `docker compose down --volumes`, then start again and restart the development server |
 
 #### Running Tests
 
-To run tests, simply run the following command:
+To run the unit tests once, run the following command:
 
 ```bash
-npm run test
+npm test -- --run
 ```
+
+Without `-- --run`, `npm test` stays open in watch mode and re-runs the tests when files change.
 
 #### Production
 
@@ -121,6 +106,8 @@ The following command will build the production version of the app:
 ```bash
 npm run start
 ```
+
+> :warning: Production mode has not been verified in this fork's local setup.
 
 ## License
 
