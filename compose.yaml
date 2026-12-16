@@ -1,0 +1,28 @@
+# Local PostgreSQL for development and testing. Not for production.
+# Usage and reset commands: docs/local-setup.md
+name: conduit
+
+services:
+  db:
+    # The tag is for humans; the digest is what Docker enforces.
+    image: postgres:17.12-trixie@sha256:87c8b42f423b45d5247e6aa8fdb2e7762fec164c68a50fe3eb07e7bfcaf4dbcf
+    environment:
+      # Read by the image only on its first start, while the data volume is empty.
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      # Loopback only. Without "127.0.0.1:" Docker listens on every network interface.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Checked over TCP so it only passes once the real server is up,
+      # not the temporary one the image runs while initialising.
+      test: ["CMD-SHELL", "pg_isready --host=127.0.0.1 --username=$${POSTGRES_USER} --dbname=$${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  db-data:
