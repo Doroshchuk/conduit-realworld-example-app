@@ -13,6 +13,7 @@ Setting the environment up is described in [Local setup](../local-setup.md). Thi
 - Use one browser window with its developer tools open. In the Network tab, select the `Fetch/XHR` filter and tick the option that keeps the log across page changes.
 - `curl -i` prints the status line and headers before the body.
 - Times in the database and in Docker logs are in UTC.
+- An ID names a check, not its position: a check added later takes the next free number, wherever it sits.
 
 **Test user.** Use throwaway values only, never a real password.
 
@@ -27,6 +28,7 @@ Setting the environment up is described in [Local setup](../local-setup.md). Thi
 | Date | Sections | How | Result |
 |---|---|---|---|
 | 2026-12-16 | 1 to 6 | Manual | All checks matched. SMK-22 was not recorded as run. |
+| 2026-12-17 | Targeted checks after the backend address change | Manual | All matched: listener address (SMK-42), direct API access, API access through the frontend, no access through the computer's network address, frontend page, login of an existing user, registration of a new user, unit tests. |
 
 ## Preconditions for the whole checklist
 
@@ -49,6 +51,7 @@ Setting the environment up is described in [Local setup](../local-setup.md). Thi
 | SMK-02 | Database | C: `docker compose ps` | One row for `conduit-db-1`; STATUS `Up … (healthy)`; PORTS `127.0.0.1:5432->5432/tcp` |
 | SMK-03 | Database | C: `docker compose exec db pg_isready -U conduit -d conduit_dev` | `/var/run/postgresql:5432 - accepting connections` |
 | SMK-04 | Backend | A: `npm run dev -w backend` | `Server running on http://localhost:3001`, then `Connection with development database has been established.` The prompt does not return. |
+| SMK-42 | Backend | C: `lsof -nP -iTCP:3001 -sTCP:LISTEN` | One `node` row; the NAME column reads `127.0.0.1:3001 (LISTEN)`, not `*:3001` |
 | SMK-05 | Database | C: `docker compose exec db psql -U conduit -d conduit_dev -c '\dt'` | Seven tables: `Articles`, `Comments`, `Favorites`, `Followers`, `TagList`, `Tags`, `Users`; `(7 rows)` |
 | SMK-06 | Frontend | B: `npm run dev -w frontend` | `VITE v7.3.5 ready` and `Local: http://localhost:3000/`. The prompt does not return. |
 

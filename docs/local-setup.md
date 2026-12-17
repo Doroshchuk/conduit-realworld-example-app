@@ -1,6 +1,6 @@
 # Local setup
 
-How to bring up this project's local environment from a fresh clone. Every command here was run and checked on 2026-11-25 (macOS, Apple silicon). The database, run, reset, stop and vulnerability-check commands were run again on 2026-12-16.
+How to bring up this project's local environment from a fresh clone. Every command here was run and checked on 2026-11-25 (macOS, Apple silicon). The database, run, reset, stop and vulnerability-check commands were run again on 2026-12-16. The backend address check under "How access is restricted" was added and run on 2026-12-17.
 
 **Covered:** the Node.js runtime, the environment files, the PostgreSQL database, dependency installation, running and stopping the application, running the unit tests and checking known vulnerabilities.
 **Not covered:** production mode, seed data and separate test databases. None of them has been verified in this setup.
@@ -339,7 +339,7 @@ To start again later: open Docker if it is closed, then repeat the start command
 
 - **Database:** the port is published as `127.0.0.1:5432`, so only programs on this computer can reach it. Connections through that port must authenticate with the password (SCRAM-SHA-256). Commands run inside the container, such as the `psql` line above, are trusted without a password; that is the image's default and is not reachable from outside the container.
 - **Frontend:** the development server listens on `localhost` only.
-- **Backend:** the API listens on **all** network interfaces. While `npm run dev` is running, other devices on the same network can reach port 3001 unless a firewall blocks it. Run it on networks you trust, or turn on the macOS firewall.
+- **Backend:** the API listens on `127.0.0.1` only, so only programs on this computer can reach port 3001. The web app is not affected: the browser talks to the frontend, which passes `/api` requests on from this computer. To use another address, set `HOST` in `backend/.env`; `HOST=0.0.0.0` opens the API to every device on the same network. To check, run `lsof -nP -iTCP:3001 -sTCP:LISTEN`: the NAME column should read `127.0.0.1:3001 (LISTEN)`.
 
 ## Check known vulnerabilities
 
@@ -370,6 +370,7 @@ Do not run `npm audit fix`. It rewrites the lockfile and changes the application
 | API answers 500 with `relation "..." does not exist` | The database was reset while the backend kept running | Stop `npm run dev` with `Ctrl+C` and start it again |
 | Backend log says it runs on a port other than 3001, and the web app cannot load data | A `PORT` variable is already set in the shell; it takes priority over `backend/.env` | Run `unset PORT`, then `npm run dev` |
 | `http://127.0.0.1:3000` refuses the connection | The frontend development server listens on `localhost` only | Use `http://localhost:3000` |
+| `http://localhost:3001` refuses the connection although the backend was started | `HOST` in `backend/.env` holds an address this computer cannot listen on, or a `HOST` variable is exported in the shell; that one takes priority over `backend/.env` | Run `lsof -nP -iTCP:3001 -sTCP:LISTEN`; it should show `127.0.0.1:3001`. Remove `HOST` from `backend/.env`, or run `unset HOST`, then start the backend again |
 | A login from before a reset is still shown in the browser | A reset does not clear the browser's stored login | Click the user name and `Logout`, or clear the site's local storage |
 | `psql` output ends with `(END)` and the prompt does not return | Long output opens in a pager | Press `q` |
 | `Could not read package.json` when running an `npm` command | The command was run outside the repository | Change to the repository root |
