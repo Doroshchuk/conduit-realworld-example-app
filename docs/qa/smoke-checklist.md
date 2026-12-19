@@ -30,6 +30,7 @@ Setting the environment up is described in [Local setup](../local-setup.md). Thi
 | 2026-12-16 | 1 to 6 | Manual | All checks matched. SMK-22 was not recorded as run. |
 | 2026-12-17 | Targeted checks after the backend address change | Manual | All matched: listener address (SMK-42), direct API access, API access through the frontend, no access through the computer's network address, frontend page, login of an existing user, registration of a new user, unit tests. |
 | 2026-12-18 | Targeted checks after the Vite update | Manual | All matched: start-up line (SMK-06), frontend listener on `localhost` only, frontend page, API access through the frontend, hot reload of an edited component, login of an existing user (HTTP 200), registration of a new user (HTTP 201), unit tests. |
+| 2026-12-18 | Baseline after the dependency updates: 1 to 4, SMK-38 and SMK-39 | Scripted by an AI assistant: shell commands for the terminal, API and database rows, a browser tool for the UI rows | All matched, including SMK-22, run for the first time. SMK-11 showed the address without `#/` on first load; its expected result was corrected. SMK-15 to SMK-22 used a uniquely named user, removed afterwards. Not run: section 5, because it destroys the database and nothing has changed in the database, its image or the schema since 2026-12-16; SMK-40 and SMK-41, because the database was left running. |
 
 ## Preconditions for the whole checklist
 
@@ -85,7 +86,7 @@ SMK-07 is the check that proves the chain from the API to the database. SMK-09 m
 
 | ID | Layer | Step | Expected result |
 |---|---|---|---|
-| SMK-11 | UI | Open `http://localhost:3000` | The tab is titled `Conduit`; the address ends in `/#/`; the top bar shows `conduit`, `Home`, `Login` and `Sign up`; the banner reads `A place to share your knowledge.` |
+| SMK-11 | UI | Open `http://localhost:3000` | The tab is titled `Conduit`; the address is `http://localhost:3000/`, and gains `#/` once a link in the app has been used; the top bar shows `conduit`, `Home`, `Login` and `Sign up`; the banner reads `A place to share your knowledge.` |
 | SMK-12 | UI | Read the home page | Under `Global Feed`: `Articles not available.` Under `Popular Tags`: `Tags list not available` |
 | SMK-13 | UI | Click `Login`, then `Sign up` | `/#/login` shows the heading `Sign in` and the fields `Email` and `Password`. `/#/register` shows the heading `Sign up` and the fields `Your Name`, `Email` and `Password`. |
 | SMK-14 | UI, API | Reload the home page and read the developer tools | Console: no errors. Network: requests named `articles?limit=3&&offset=0` and `tags`, both with status `200`. |
@@ -113,7 +114,7 @@ docker compose exec db psql -U conduit -d conduit_dev -c "SELECT count(*) FROM \
 | SMK-19 | Security | C: the "password storage" query below | `hash_prefix` is `$2b$10$` and `length` is `60`. The password is stored as a bcrypt hash, not as the text that was typed. |
 | SMK-20 | Authentication | Click the user name in the top bar, then `Logout` | The top bar shows `Login` and `Sign up` again. Under Application, Local Storage, `http://localhost:3000`, the key `loggedUser` is gone. |
 | SMK-21 | Authentication | Click `Login`, enter the test user's email and password, and click the `Login` button | The request named `login` is `POST http://localhost:3000/api/users/login` with status `200 OK`. The logged-in top bar is back, and so is the `loggedUser` key. |
-| SMK-22 | Authentication | Log out, then log in with the test user's email and a wrong password | The request named `login` has status `422`, and you stay logged out. Expected from the code; not yet recorded as run. |
+| SMK-22 | Authentication | Log out, then log in with the test user's email and a wrong password | The request named `login` has status `422`, the page shows `Wrong email/password combination`, and you stay logged out. |
 
 User record (SMK-18):
 

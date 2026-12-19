@@ -361,6 +361,18 @@ The result belongs to the day it was run. Advisories are published, revised and 
 
 Do not run `npm audit fix`. It rewrites the lockfile and changes the application under test. Updating a package is a deliberate change: see [Changing a pinned version](#changing-a-pinned-version).
 
+## Known risks, deferred
+
+This is a local sandbox with made-up data, so the risks below are accepted for now and not fixed. Each has a condition for looking at it again.
+
+| Risk | Why it is deferred | Look again when |
+|---|---|---|
+| `npm audit` still reports findings; the [audit log](npm-audit-log.md) has the counts. On 2026-12-18, 22 of the 29 had a fix inside the declared version ranges. | Taking them all changes several dozen packages of the application under test in one step. They were judged not reachable while both servers listen on this computer only. That is an assessment, not a test. | Automated smoke tests exist that can catch a regression from a large update |
+| The other 7 findings, in `sequelize`, `sequelize-cli` and packages below them, have no fix inside the declared ranges. | The only offer is `npm audit fix --force`, which would downgrade both packages. Never run it. | A compatible fixed release is published |
+| Nothing scans commits for secrets. | There is no CI yet. The ignore rule and the `git check-ignore` step in section 2 are the only protection. | CI is set up |
+| Output of test tools, such as stored browser logins and reports, is not ignored by Git. | No test tool is installed, and it is not decided whether the tests will live in this repository. | A test tool is added here |
+| Opening either server to the network, with `HOST=0.0.0.0` or Vite's `--host`, exposes it to every device on that network. | Testing on a real device will need it. | Every time: use a trusted network only, and undo it afterwards |
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
