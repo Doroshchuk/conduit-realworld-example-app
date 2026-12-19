@@ -29,6 +29,7 @@ Setting the environment up is described in [Local setup](../local-setup.md). Thi
 |---|---|---|---|
 | 2026-12-16 | 1 to 6 | Manual | All checks matched. SMK-22 was not recorded as run. |
 | 2026-12-17 | Targeted checks after the backend address change | Manual | All matched: listener address (SMK-42), direct API access, API access through the frontend, no access through the computer's network address, frontend page, login of an existing user, registration of a new user, unit tests. |
+| 2026-12-18 | Targeted checks after the Vite update | Manual | All matched: start-up line (SMK-06), frontend listener on `localhost` only, frontend page, API access through the frontend, hot reload of an edited component, login of an existing user (HTTP 200), registration of a new user (HTTP 201), unit tests. |
 
 ## Preconditions for the whole checklist
 
@@ -53,7 +54,13 @@ Setting the environment up is described in [Local setup](../local-setup.md). Thi
 | SMK-04 | Backend | A: `npm run dev -w backend` | `Server running on http://localhost:3001`, then `Connection with development database has been established.` The prompt does not return. |
 | SMK-42 | Backend | C: `lsof -nP -iTCP:3001 -sTCP:LISTEN` | One `node` row; the NAME column reads `127.0.0.1:3001 (LISTEN)`, not `*:3001` |
 | SMK-05 | Database | C: `docker compose exec db psql -U conduit -d conduit_dev -c '\dt'` | Seven tables: `Articles`, `Comments`, `Favorites`, `Followers`, `TagList`, `Tags`, `Users`; `(7 rows)` |
-| SMK-06 | Frontend | B: `npm run dev -w frontend` | `VITE v7.3.5 ready` and `Local: http://localhost:3000/`. The prompt does not return. |
+| SMK-06 | Frontend | B: `npm run dev -w frontend` | `VITE v<version> ready`, where `<version>` is the Vite version recorded in `package-lock.json` (see below), and `Local: http://localhost:3000/`. The prompt does not return. |
+
+**Vite version for SMK-06.** The start-up line must show the version that `package-lock.json` records, whichever that is. Print it in terminal C:
+
+```bash
+node -p "require('./package-lock.json').packages['node_modules/vite'].version"
+```
 
 **Clean-up:** none. Leave everything running for the next sections.
 
@@ -191,4 +198,5 @@ SMK-24 is the scope check before the destructive step: if it names anything else
 - **Readiness.** Start API and UI tests only after SMK-07 passes. A response from `http://localhost:3001/` is not enough, because that address answers without using the database.
 - **Test data.** Either create a uniquely named user per run, or run the clean-up of section 4 before and after.
 - **Browser state.** Start every UI test with empty Local Storage for `http://localhost:3000`.
+- **Pinned versions.** Read an expected version, such as the one in SMK-06, from `package-lock.json`. Do not hard-code it in the test.
 - **Destructive checks.** SMK-25 and the delete in the clean-up change data. Keep them out of any run that must leave the database as it found it.

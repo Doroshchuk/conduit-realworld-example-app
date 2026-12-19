@@ -1,6 +1,6 @@
 # Local setup
 
-How to bring up this project's local environment from a fresh clone. Every command here was run and checked on 2026-11-25 (macOS, Apple silicon). The database, run, reset, stop and vulnerability-check commands were run again on 2026-12-16. The backend address check under "How access is restricted" was added and run on 2026-12-17.
+How to bring up this project's local environment from a fresh clone. Every command here was run and checked on 2026-11-25 (macOS, Apple silicon). The database, run, reset, stop and vulnerability-check commands were run again on 2026-12-16. The backend address check under "How access is restricted" was added and run on 2026-12-17. The `npm update` command under "Changing a pinned version" was run on 2026-12-18.
 
 **Covered:** the Node.js runtime, the environment files, the PostgreSQL database, dependency installation, running and stopping the application, running the unit tests and checking known vulnerabilities.
 **Not covered:** production mode, seed data and separate test databases. None of them has been verified in this setup.
@@ -241,7 +241,7 @@ Expected: `added 324 packages`. Two notices are also expected and need no action
 | Notice | Meaning |
 |---|---|
 | `4 packages have install scripts not yet covered by allowScripts` | `@swc/core`, `bcrypt`, `esbuild` and `fsevents` run a script at install time. With npm 11.19.1 the scripts still run and npm only warns. |
-| A number of `vulnerabilities` | Known advisories against the pinned package versions. The number depends on the day, not on this repository: see [Check known vulnerabilities](#check-known-vulnerabilities). They are left as they are on purpose, so the application under test stays fixed. Do not run `npm audit fix`; it rewrites the lockfile. |
+| A number of `vulnerabilities` | Known advisories against the pinned package versions. The number depends on the day, not on this repository: see [Check known vulnerabilities](#check-known-vulnerabilities). They are left as they are by default, so the application under test stays fixed; fixing one is a deliberate change, described in [Changing a pinned version](#changing-a-pinned-version). Do not run `npm audit fix`; it rewrites the lockfile. |
 
 ## 5. Run the application
 
@@ -385,4 +385,8 @@ Do not run `npm audit fix`. It rewrites the lockfile and changes the application
   ```
 
   Use the `Digest` line near the top of the output. Moving to a new major version requires the destructive reset, because data files are not compatible across major versions.
-- **npm packages:** adding or updating one is the only time to use `npm install`, because that is the command that rewrites the lockfile. Name the exact version, for example `npm install --save-dev jsdom@31.0.1`, review the change to `package.json` and `package-lock.json`, commit both, and then confirm with a clean `npm ci`.
+- **npm packages:** two approaches are supported. Which one fits depends on whether the version you want is inside the range that `package.json` already declares.
+  - **`npm install`, to add a package or to raise a declared version.** Name the exact version, for example `npm install --save-dev jsdom@31.0.1`. This changes `package.json` and `package-lock.json`.
+  - **`npm update`, to move to a newer version that the declared range already allows.** For example `npm update vite --package-lock-only`. This changes only `package-lock.json`, and `node_modules` keeps the old version until `npm ci` has run.
+
+  With either approach: stop the application first, review the diff, confirm with a clean `npm ci`, and commit every changed file.
