@@ -90,6 +90,8 @@ git check-ignore -v .env backend/.env
 
 Expected: two lines, each naming the `.gitignore` rule that matches. A file that is not ignored prints nothing.
 
+The rule covers every file whose name starts with `.env`, in any folder, so a later file such as `.env.test` is ignored from the moment it is created. Templates named `.env.example` or `.env.<name>.example` are the exception and stay in Git. Run the same check on any new environment file before its first commit.
+
 ## 3. Database
 
 PostgreSQL runs in a container defined in [`compose.yaml`](../compose.yaml). On its first start the image creates the user, password and database from `.env`, so no separate "create database" step is needed.

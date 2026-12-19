@@ -31,11 +31,10 @@ dist
 
 # misc
 .DS_Store
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# environment files: every variant is ignored, in any folder; templates are kept
+.env*
+!.env.example
+!.env.*.example
 
 #log files
 npm-debug.log*
