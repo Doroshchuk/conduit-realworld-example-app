@@ -389,6 +389,6 @@ Do not run `npm audit fix`. It rewrites the lockfile and changes the application
   Use the `Digest` line near the top of the output. Moving to a new major version requires the destructive reset, because data files are not compatible across major versions.
 - **npm packages:** two approaches are supported. Which one fits depends on whether the version you want is inside the range that `package.json` already declares.
   - **`npm install`, to add a package or to raise a declared version.** Name the exact version, for example `npm install --save-dev jsdom@31.0.1`. This changes `package.json` and `package-lock.json`.
-  - **`npm update`, to move to a newer version that the declared range already allows.** For example `npm update vite --package-lock-only`. This changes only `package-lock.json`, and `node_modules` keeps the old version until `npm ci` has run.
+  - **`npm update`, to move to a newer version that the declared range already allows.** For example `npm update vite --package-lock-only`. This changes only `package-lock.json`, and `node_modules` keeps the old version until `npm ci` has run. The command can also move packages that the named one depends on, so read every changed entry in the diff, not only the one you named.
 
   With either approach: stop the application first, review the diff, confirm with a clean `npm ci`, and commit every changed file.

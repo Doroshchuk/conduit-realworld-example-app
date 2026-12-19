@@ -30,6 +30,7 @@ Command: `npm audit`
 | 2026-11-25 | 30 | 4 | 14 | 11 | 1 | First entry |
 | 2026-12-16 | 32 | 6 | 13 | 12 | 1 | Unchanged |
 | 2026-12-18 | 31 | 5 | 13 | 12 | 1 | Changed: `vite` 7.3.5 → 7.3.8. Before that change, on the same day: 32 (6 critical, 13 high, 12 moderate, 1 low) |
+| 2026-12-18, second entry | 29 | 5 | 12 | 11 | 1 | Changed: `body-parser` 2.2.2 → 2.4.0, and with it `qs`, `type-is`, `iconv-lite`, `side-channel`, `side-channel-list` and `object-inspect` |
 
 ## Results: runtime packages only
 
@@ -40,3 +41,4 @@ Command: `npm audit --omit=dev`. This leaves out development and test tools and 
 | 2026-11-25 | 13 | not recorded | not recorded | not recorded | not recorded |
 | 2026-12-16 | 14 | 1 | 7 | 6 | 0 |
 | 2026-12-18 | 14 | 1 | 7 | 6 | 0 |
+| 2026-12-18, second entry | 12 | 1 | 6 | 5 | 0 |
